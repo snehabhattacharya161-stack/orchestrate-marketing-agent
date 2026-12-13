@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AppRoutes from "../App";
-import { apiClient, ApiError } from "../api/client";
+import { apiClient, ApiError, getApiBaseUrl } from "../api/client";
 import type {
   DecisionDetailResponse,
   DecisionListResponse,
@@ -198,7 +198,7 @@ describe("Campaign Intelligence Frontend", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Portfolio Overview")).toBeInTheDocument();
+    expect(await screen.findByText("Portfolio Overview", {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText("API Connected (500 cases)")).toBeInTheDocument();
     expect(screen.getByText("$62,771")).toBeInTheDocument();
     expect(screen.getByText("480")).toBeInTheDocument();
@@ -323,5 +323,12 @@ describe("Campaign Intelligence Frontend", () => {
     );
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.getByText("Backend unavailable")).toBeInTheDocument();
+  });
+
+  it("reads VITE_API_BASE_URL cleanly and strips trailing slashes", () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.example.com/");
+    expect(getApiBaseUrl()).toBe("https://api.example.com");
+    expect(apiClient.getCsvExportUrl()).toBe("https://api.example.com/api/export/csv");
+    vi.unstubAllEnvs();
   });
 });

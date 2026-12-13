@@ -13,8 +13,10 @@ export const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 
 export function getApiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL;
-  const base = configured && configured.trim().length > 0 ? configured.trim() : DEFAULT_API_BASE_URL;
-  return base.replace(/\/+$/, "");
+  if (configured && configured.trim().length > 0) {
+    return configured.trim().replace(/\/+$/, "");
+  }
+  return import.meta.env.PROD ? "" : DEFAULT_API_BASE_URL;
 }
 
 export class ApiError extends Error {

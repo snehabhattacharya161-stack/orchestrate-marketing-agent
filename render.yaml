@@ -2,13 +2,13 @@ services:
   - type: web
     name: orchestrate-marketing-api
     runtime: python
-    plan: free
+    branch: main
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.13.9
+        value: "3.13.9"
       - key: BACKEND_ENV
         value: production
       - key: BACKEND_LOG_LEVEL
@@ -19,5 +19,6 @@ services:
         value: "65536"
       - key: ORCHESTRATE_OUTPUT_CSV
         value: output.csv
+      # Temporary placeholder origin — replace with your actual deployed Vercel frontend URL (never use *)
       - key: BACKEND_CORS_ORIGINS
-        sync: false
+        value: https://example.com

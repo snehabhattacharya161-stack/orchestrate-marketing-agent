@@ -365,8 +365,8 @@ def test_phase6_hardening_headers_media_type_and_production_cors_guard() -> None
         assert bad_ctype.json()["error_code"] == "unsupported_media_type"
 
 
-def test_render_vercel_production_config_and_startup(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Deployment readiness: Render PORT, production env, disabled docs, CORS slash normalization, and health."""
+def test_production_config_cors_slash_normalization_and_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Deployment readiness: PORT env var, production env, disabled docs, CORS slash normalization, and health."""
     monkeypatch.setenv("BACKEND_ENV", "production")
     monkeypatch.setenv("PORT", "10000")
     monkeypatch.setenv("BACKEND_LOG_LEVEL", "INFO")
