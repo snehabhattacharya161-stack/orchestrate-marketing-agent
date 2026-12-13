@@ -364,3 +364,42 @@ def test_phase6_hardening_headers_media_type_and_production_cors_guard() -> None
         assert bad_ctype.status_code == 415
         assert bad_ctype.json()["error_code"] == "unsupported_media_type"
 
+
+def test_render_vercel_production_config_and_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Deployment readiness: Render PORT, production env, disabled docs, CORS slash normalization, and health."""
+    monkeypatch.setenv("BACKEND_ENV", "production")
+    monkeypatch.setenv("PORT", "10000")
+    monkeypatch.setenv("BACKEND_LOG_LEVEL", "INFO")
+    monkeypatch.setenv("BACKEND_DISABLE_DOCS", "true")
+    monkeypatch.setenv("BACKEND_CORS_ORIGINS", "https://campaign-ui.vercel.app/")
+
+    prod_settings = BackendSettings()
+    assert prod_settings.is_production is True
+    assert prod_settings.port == 10000
+    assert prod_settings.disable_docs is True
+    assert prod_settings.cors_origins == ("https://campaign-ui.vercel.app",)
+
+    prod_app = create_app(prod_settings)
+    with TestClient(prod_app) as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        assert health.json() == {
+            "status": "ok",
+            "app_version": "1.0.0",
+            "decision_engine_available": True,
+            "dataset_available": True,
+            "output_csv_available": True,
+            "scored_case_count": 500,
+            "creative_cache_entries": 52,
+        }
+        assert client.get("/docs").status_code == 404
+        cors = client.options(
+            "/api/health",
+            headers={
+                "Origin": "https://campaign-ui.vercel.app",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert cors.status_code == 200
+        assert cors.headers.get("access-control-allow-origin") == "https://campaign-ui.vercel.app"
+

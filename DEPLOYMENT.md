@@ -89,7 +89,50 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 2
 
 ---
 
-## 5. Health Check Verification
+## 5. Render (Backend) + Vercel (Frontend) Cloud Deployment
+
+### Storage & Dataset Safety Note
+
+- `dataset/` (`131` files, `~25.07 MB`, max single file `3.78 MB`), `output.csv` (`~2.63 MB`), and `code/.cache/creative_cache.json` (`~245 KB`, `52` precomputed media analyses) are read-only application assets required by the backend (`open_readonly_sqlite` uses `?mode=ro`; `allow_live_media` defaults to `False`).
+- Because the backend makes **zero** runtime SQLite, CSV, or cache writes to disk during HTTP serving, **Render's ephemeral filesystem works without a persistent disk**.
+- Never commit `.env`, `frontend/.env`, `log.txt`, or competition submission archives (`*.zip`). Keep `code/.cache/creative_cache.json` tracked in GitHub (configured in `.gitignore`).
+
+### Step 1: Deploy Backend on Render (from GitHub)
+
+Use [render.yaml](render.yaml) or create a Web Service pointing to the repository root:
+
+- **Runtime:** Python (`3.13.9`)
+- **Build Command:** `pip install -r backend/requirements.txt`
+- **Start Command:** `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path:** `/api/health`
+- **Environment Variables:**
+  - `PYTHON_VERSION=3.13.9`
+  - `BACKEND_ENV=production`
+  - `BACKEND_LOG_LEVEL=INFO`
+  - `BACKEND_DISABLE_DOCS=true`
+  - `BACKEND_MAX_REQUEST_BYTES=65536`
+  - `ORCHESTRATE_OUTPUT_CSV=output.csv`
+  - `BACKEND_CORS_ORIGINS=https://<your-vercel-app>.vercel.app` (set/update after Step 2)
+
+### Step 2: Deploy Frontend on Vercel (from GitHub)
+
+Import the repository in Vercel with:
+
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** Configured in [frontend/vercel.json](frontend/vercel.json)
+- **Environment Variables:**
+  - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com`
+
+### Step 3: Link Render CORS to Vercel Domain
+
+In the Render dashboard, set `BACKEND_CORS_ORIGINS=https://<your-vercel-app>.vercel.app` (comma-separated without trailing slashes if adding a custom domain) and trigger a manual redeploy/restart so Render applies the exact production origin allowlist.
+
+---
+
+## 6. Health Check Verification
 
 Verify readiness after startup:
 

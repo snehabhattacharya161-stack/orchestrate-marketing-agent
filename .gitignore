@@ -22,7 +22,8 @@ env/
 Thumbs.db
 
 # Logs
-*.logdvdv
+*.log
+log.txt
 
 # Frontend build & dependencies
 frontend/node_modules/
@@ -34,4 +35,6 @@ agent-trace/
 submission-stage/
 # Generated caches and build metadata
 .cache/
+!code/.cache/
+!code/.cache/creative_cache.json
 *.tsbuildinfo

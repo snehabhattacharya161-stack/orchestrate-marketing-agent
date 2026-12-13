@@ -41,7 +41,9 @@ class BackendSettings:
         default_factory=lambda: os.environ.get("BACKEND_ENV", "development").strip().lower() or "development"
     )
     host: str = field(default_factory=lambda: os.environ.get("BACKEND_HOST", "127.0.0.1").strip() or "127.0.0.1")
-    port: int = field(default_factory=lambda: int(os.environ.get("BACKEND_PORT", "8000")))
+    port: int = field(
+        default_factory=lambda: int((os.environ.get("PORT") or os.environ.get("BACKEND_PORT") or "8000").strip())
+    )
     log_level: str = field(
         default_factory=lambda: os.environ.get("BACKEND_LOG_LEVEL", "INFO").strip().upper() or "INFO"
     )
@@ -94,5 +96,9 @@ def _parse_cors_origins() -> tuple[str, ...]:
     raw = os.environ.get("BACKEND_CORS_ORIGINS", "").strip()
     if not raw:
         return DEFAULT_CORS_ORIGINS
-    origins = tuple(o.strip() for o in raw.split(",") if o.strip())
+    origins = tuple(
+        "*" if o.strip() == "*" else o.strip().rstrip("/")
+        for o in raw.split(",")
+        if o.strip()
+    )
     return origins or DEFAULT_CORS_ORIGINS

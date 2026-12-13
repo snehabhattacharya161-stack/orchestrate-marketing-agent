@@ -28,6 +28,12 @@ def create_app(
 ) -> FastAPI:
     """Create and configure the FastAPI app with CORS, compression, size limits, and security headers."""
     cfg = settings or BackendSettings()
+    log_level_num = getattr(logging, cfg.log_level, logging.INFO)
+    logger.setLevel(log_level_num)
+    if not logger.handlers and not logging.getLogger().handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s"))
+        logger.addHandler(handler)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):

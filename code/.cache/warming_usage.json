@@ -1,0 +1,15 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "provider": "google-gemini",
+  "cache_hits": 1,
+  "live_calls": 50,
+  "usage": {
+    "provider": "google-gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 161177,
+    "output_tokens": 64749,
+    "total_tokens": 225926,
+    "model_calls": 50
+  },
+  "errors": []
+}
