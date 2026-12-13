@@ -1,156 +1,277 @@
-# HackerRank Orchestrate - December 2026
+# Orchestrate Marketing Intelligence Agent
 
-## Are the Campaigns Working?
+**An AI-assisted marketing budget allocation and campaign intelligence system** built for HackerRank Orchestrate — December 2026, *Are the Campaigns Working?*
 
-Build an agent that tells a marketing agency where to spend its clients’ remaining campaign budgets.
+[![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?logo=vite)](https://vite.dev/)
 
-Across 30 client campaigns, decide which ads to fund, where to run them, and how much to spend. Use each client’s goal, the metric they need to protect, and the evidence available at the decision date.
+## Overview
 
-Inspect the copy, image, or video when it could change your recommendation. Use completed A/B comparisons to explain what the evidence supports, or propose a future test when the client needs more evidence.
+Marketing agencies often need to decide how to distribute a client's remaining campaign budget across competing advertisements, placements, and audiences. These decisions must account for campaign objectives, performance evidence, spending limits, deadlines, and creative restrictions.
 
-Read [`problem_statement.md`](./problem_statement.md) for the complete challenge contract.
+This project implements an agent-driven campaign intelligence system that evaluates available evidence and produces budget allocation recommendations.
 
----
+It combines a Python decision pipeline, multimodal creative analysis, a FastAPI backend, and a React dashboard.
 
-## Quick Start
+The system is designed to distinguish between **confirmed performance evidence and projected outcomes**, enforce deterministic financial constraints, and provide traceable explanations for its recommendations.
 
-Clone the repository and open it at the root.
+## Key Features
+
+- **Campaign budget allocation:** Recommends eligible advertisements, placements, and spending amounts while respecting budget and campaign constraints.
+- **Request interpretation:** Converts natural-language marketing requests into structured decision requirements.
+- **Evidence retrieval:** Uses campaign briefs, delivery reports, outcome data, secondary metrics, and historical comparisons.
+- **Creative intelligence:** Supports analysis of advertising copy, images, and video evidence when relevant to a decision.
+- **A/B test analysis:** Evaluates completed experiments and identifies conditions that may invalidate causal comparisons.
+- **Independent validation:** Checks proposed allocations against financial constraints, eligibility rules, and decision guardrails.
+- **Decision explanations:** Produces supporting metrics, evidence references, creative recommendations, and rationales.
+- **Interactive dashboard:** Provides campaign summaries, decision details, creative analysis, and reporting through a React interface.
+- **API integration:** Exposes decision and portfolio information through FastAPI endpoints.
+
+## System Architecture
+
+The application is divided into four major layers.
+
+```mermaid
+flowchart TD
+    A["Marketing Request"] --> B["Request Interpreter"]
+    B --> C["Agent Orchestrator"]
+    C --> D["Data & Evidence Engine"]
+    C --> E["Creative Analysis"]
+    D --> F["Decision Engine"]
+    E --> F
+    F --> G["Budget Optimizer"]
+    G --> H["Independent Validator"]
+    H --> I["Output Composer"]
+    I --> J["Validated Campaign Decisions"]
+    J --> K["FastAPI Backend"]
+    K --> L["React Dashboard"]
+```
+
+### 1. Agent Layer
+
+Located in `code/agent/`.
+
+Responsible for:
+- Interpreting natural-language requests.
+- Extracting budget, objective, metric, and constraint information.
+- Coordinating the decision workflow.
+- Managing structured agent outputs and model interactions.
+
+### 2. Data and Evidence Engine
+
+Located in `code/data_engine/`.
+
+Responsible for:
+- Loading campaign and advertisement information.
+- Retrieving delivery and performance evidence.
+- Calculating relevant metrics.
+- Applying reporting-date and evidence-availability constraints.
+- Managing campaign scopes, spending limits, and temporal information.
+
+### 3. Decision and Validation Engine
+
+Located in `code/decision_engine/`.
+
+Responsible for:
+- Evaluating campaign opportunities.
+- Optimizing budget allocations.
+- Analyzing completed A/B comparisons.
+- Planning future experiments where evidence is insufficient.
+- Validating financial and campaign constraints independently.
+- Composing structured decision outputs.
+
+### 4. Application Layer
+
+- `backend/`: FastAPI services, API routes, configuration, and backend tests.
+- `frontend/`: React, TypeScript, Vite, and dashboard components.
+
+The backend reuses the Python decision pipeline rather than maintaining a separate implementation of the allocation logic.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Programming | Python, TypeScript, JavaScript |
+| Agent and interpretation | Python, Gemini API |
+| Data processing | Pandas, SQLite |
+| Optimization | Deterministic optimization, Decimal arithmetic |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Frontend | React, Vite, Tailwind CSS |
+| Visualization | Recharts |
+| Testing | Pytest, Vitest |
+| Version control | Git, GitHub |
+
+## Project Structure
+
+```text
+orchestrate-marketing-agent/
+│
+├── backend/
+│   └── app/
+│       ├── api/
+│       ├── core/
+│       │   ├── schemas/
+│       │   └── services/
+│       └── tests/
+│
+├── code/
+│   ├── agent/
+│   ├── data_engine/
+│   ├── decision_engine/
+│   ├── evaluation/
+│   ├── multimodal/
+│   ├── tests/
+│   └── main.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── api/
+│   │   └── types/
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── .env.example
+├── .gitignore
+├── DEPLOYMENT.md
+├── PROJECT_RESEARCH.md
+├── README.md
+└── SECURITY.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.11 or later
+- Node.js and npm
+- Git
+- A Gemini API key for live model-dependent functionality
+
+**Important:** The original HackerRank challenge dataset is not included in this portfolio repository. Obtain the authorized challenge dataset separately and place its files in the expected project locations before running dataset-dependent workflows.
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/interviewstreet/hackerrank-orchestrate-december26.git
-cd hackerrank-orchestrate-december26
+git clone https://github.com/snehabhattacharya161-stack/orchestrate-marketing-agent.git
+cd orchestrate-marketing-agent
 ```
 
-Start your AI coding tool from the repository root. Follow the per-turn logging format in [`AGENTS.md`](./AGENTS.md).
+### 2. Configure environment variables
 
-Build your agent and evaluator in `code/`. Use the Python starter files or another language, and document your setup and run commands in your solution README.
+Create a local environment file from the template:
 
-- Read the supplied files in `dataset/` and use the sample requests and worked plans to check your implementation.
-- Generate one campaign plan for each request in `dataset/marketing_requests.csv`. Write the generated file to `output.csv` in the repository root.
-- Run your evaluator on the agent traces for the scored requests and include the results in `code.zip`.
+**Windows PowerShell**
+```powershell
+Copy-Item .env.example .env
+```
 
-After implementing the Python starter, run it with the command below.
+**macOS / Linux**
+```bash
+cp .env.example .env
+```
+
+Add your Gemini API key to `.env`:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Never commit your real `.env` file or API credentials.
+
+### 3. Install Python dependencies
+
+For the agent:
 
 ```bash
-python3 code/main.py
+pip install -r code/requirements.txt
 ```
 
-The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the required header. Submit the `output.csv` generated at the repository root.
-
----
-
-## Dataset
-
-The supplied performance figures are synthetic. Each request is a separate client decision from the campaign archive. Use `case_id` to find the evidence for that request and `campaign_id` to find the shared brief.
-
-| File or folder | Contents |
-| --- | --- |
-| [`marketing_requests.csv`](./dataset/marketing_requests.csv) | 500 scored requests with decision dates, budgets, and metric rules |
-| [`sample_marketing_requests.csv`](./dataset/sample_marketing_requests.csv) | 37 sample requests |
-| [`sample_output.csv`](./dataset/sample_output.csv) | 37 worked plans matched to the sample requests by `case_id` |
-| [`campaign_briefs/`](./dataset/campaign_briefs/) | Goals, target audiences, success criteria, budgets, and deadlines for 30 campaigns |
-| [`ads.sqlite`](./dataset/ads.sqlite) | Client and competitor ad copy, call-to-action labels, and media paths |
-| [`media/`](./dataset/media/) | Creative assets referenced in the ad catalog |
-| [`case_scopes.sqlite`](./dataset/case_scopes.sqlite) | Markets, audiences, placements, eligibility, and scope caps |
-| [`delivery_report.sqlite`](./dataset/delivery_report.sqlite) | Ads that ran, delivery dates, impressions, engagement, and spend |
-| [`outcome_reports.sqlite`](./dataset/outcome_reports.sqlite) | Funnel counts and qualifying outcomes by reporting date |
-| [`secondary_reports.sqlite`](./dataset/secondary_reports.sqlite) | Secondary metric counts, denominators, and observation windows |
-| [`ad_limits.sqlite`](./dataset/ad_limits.sqlite) | Ad-specific spending and fulfillment limits |
-| [`ab_tests.sqlite`](./dataset/ab_tests.sqlite) | Completed A/B comparisons and the deliveries assigned to each arm |
-| [`video_segment_metrics.sqlite`](./dataset/video_segment_metrics.sqlite) | Playback and CTA engagement by timestamp range for selected videos |
-| [`output.csv`](./dataset/output.csv) | Blank submission template |
-
-See the [problem statement](problem_statement.md#input) for how to use the request fields and reporting cutoff.
-
----
-
-## Output
-
-Write `output.csv` with these columns in this exact order.
-
-```text
-case_id,allocations_json,unallocated_budget_usd,decision_metrics_json,creative_recommendations_json,comparisons_json,evidence_refs_json,rationale
-```
-
-Include exactly 500 data rows, one per scored `case_id`. Each plan gives the recommended ad variants, scopes, and amounts, plus the unallocated budget, supporting metrics and citations, and a brief rationale. Include a creative recommendation or A/B comparison where the request calls for one.
-
-Each `_json` column holds a JSON array of objects. Use `[]` for an empty array, `null` for a pending or undefined value, and `0` for a measured zero. Use the [JSON field guide](./dataset/output_json.md) as references.
-
----
-
-## Evaluation
-
-Scoring considers whether each plan uses eligible ads and placements, reconciles to the request budget, and supports the client’s objective and secondary limit. It also considers whether the metrics, creative recommendations, comparison findings or test proposals, citations, and rationale follow from the evidence available by `as_of`.
-
-Build and run an evaluator on your agent’s full scored run. Check how the agent retrieved evidence, reasoned about the available results, and reached its final decision. Include the following files in `code.zip`.
-
-```text
-evaluation/evaluation.md
-evaluation/usage_report.md
-```
----
-
-## Chat Transcript
-
-Keep an append-only `log.txt` beside `AGENTS.md`. Each turn should include `User Prompt`, `Agent Response Summary`, `Actions`, and `Context`. Mark any summaries, omissions, and redactions. Follow the [development transcript format](./AGENTS.md#development-transcript).
-
-Export the coding-agent sessions you used to build the solution into `agent-trace.zip`. Put it alongside `log.txt` at the root of `chat_transcript.zip`. Follow the [trace export instructions](./agent_trace_instructions.md).
-
-```text
-chat_transcript.zip
-├── log.txt
-└── agent-trace.zip
-```
-
----
-
-## FastAPI Backend
-
-The application backend lives under `backend/` and reuses the existing Phase 1–2D deterministic data engine, request interpreter, multimodal cache, optimizer, independent validator, and output composer without duplicating decision logic.
-
-### Setup & Run
-
-Install backend dependencies (or use the Python environment with FastAPI and Uvicorn installed):
+For the backend:
 
 ```bash
 pip install -r backend/requirements.txt
+```
+
+### 4. Run the Python pipeline
+
+From the repository root:
+
+```bash
+python code/main.py
+```
+
+The pipeline expects the challenge data and configuration required by the implementation.
+
+### 5. Start the FastAPI backend
+
+From the repository root:
+
+```bash
 uvicorn backend.app.main:app --reload
 ```
 
-### Key Endpoints
+The backend runs at:
 
-- `GET /api/health` — API status, version, decision engine availability, dataset availability, and validated `output.csv` status.
-- `GET /api/decisions` — Paginated and filterable (`status`, `campaign_id`, `objective`, `funded`) list of the 500 scored requests.
-- `GET /api/decisions/{case_id}` — Full validated decision breakdown, allocations, confirmed vs. projected metrics, creative evidence summaries, comparisons, rejected candidates, and rationale.
-- `POST /api/decisions` — Evaluate requests via `DecisionService` and `IndependentDecisionValidator` in either `existing_case` mode or `custom_question` mode (requiring complete campaign/scope context).
-- `GET /api/portfolio/summary` — Exact `Decimal`-backed portfolio totals, objective distribution, per-campaign funding breakdown, and confirmed vs. projected counts.
-- `GET /api/export/csv` and `GET /api/export/json` — Download the validated 500-case `output.csv` or JSON bundle safely.
-- Interactive OpenAPI docs: `/docs` and `/openapi.json`.
+`http://127.0.0.1:8000`
 
-### Backend Tests
+Interactive API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 6. Start the React frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+The frontend is available at:
+
+`http://localhost:5173`
+
+Keep the backend running while using the dashboard.
+
+## API Overview
+
+The FastAPI backend exposes endpoints for campaign decisions and portfolio information.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Backend and application health |
+| `GET /api/decisions` | Retrieve and filter campaign decisions |
+| `GET /api/decisions/{case_id}` | Retrieve an individual decision |
+| `POST /api/decisions` | Evaluate a decision request |
+| `GET /api/portfolio/summary` | Retrieve portfolio-level summaries |
+| `GET /api/export/csv` | Export validated CSV results |
+| `GET /api/export/json` | Export decision results as JSON |
+
+See the interactive Swagger documentation at `/docs` for request and response schemas.
+
+## Testing
+
+### Backend tests
 
 ```bash
 pytest backend/app/tests -v
 ```
 
----
-
-## React Frontend (`Campaign Intelligence`)
-
-The frontend under `frontend/` is built with React, TypeScript, Vite, Tailwind CSS, Recharts, Lucide React, and React Router, and connects directly to the FastAPI backend.
-
-### Setup & Run
+### Agent and decision-engine tests
 
 ```bash
-cd frontend
-cp .env.example .env
-npm install
-npm run dev
+cd code
+pytest tests -v
 ```
 
-By default, `VITE_API_BASE_URL` points to `http://127.0.0.1:8000` (configure via `frontend/.env` if needed). Ensure the FastAPI backend is running (`uvicorn backend.app.main:app --reload`) alongside the Vite server (`http://127.0.0.1:5173`).
-
-### Frontend Tests, Typecheck & Production Build
+### Frontend checks
 
 ```bash
 cd frontend
@@ -159,52 +280,57 @@ npm test
 npm run build
 ```
 
+## Evaluation and Results
+
+The project includes an independent evaluation component under `code/evaluation/`.
+
+The development evaluation reported:
+- 500 scored requests processed.
+- 37 reference cases used for calibration.
+- 37 out of 37 calibration outputs matched.
+- 500/500 internal evaluation checks passed in the reported run.
+
+These are implementation-specific evaluation results, not proof of perfect real-world decision accuracy or independent external validation.
+
+The evaluation process is intended to assess allocation validity, budget reconciliation, evidence usage, decision constraints, and output structure.
+
+## Current Limitations and Future Improvements
+
+The HackerRank AI interview highlighted several areas requiring further work:
+
+1. **Semantic creative restriction detection:** Replace or supplement hand-written substring rules with more robust semantic analysis and paraphrase-based testing.
+2. **Generalized economic parsing:** Improve interpretation of varied natural-language budget and spending expressions beyond narrowly matched patterns.
+3. **Guardrail provenance:** Trace important decision thresholds, including the 6% fulfillment guardrail, to their original source and document their justification.
+4. **Broader independent evaluation:** Expand the evaluator with more reference cases, adversarial inputs, and edge-case scenarios.
+
+These are active improvement areas rather than capabilities claimed to be fully solved.
+
+## Security
+
+- API credentials are stored in local environment variables.
+- `.env` files are excluded through `.gitignore`.
+- Configuration templates contain placeholders rather than real credentials.
+
+See [SECURITY.md](./SECURITY.md) for additional information.
+
+## Challenge Context
+
+Built for **HackerRank Orchestrate — December 2026**, under the challenge:
+
+*Are the Campaigns Working?*
+
+The original challenge focused on allocating remaining budgets across 30 client campaigns using campaign objectives, performance evidence, creative assets, and financial constraints.
+
+This repository preserves the broader application implementation, including the Python agent, backend, and frontend. The original HackerRank submission package and this portfolio application are distinct deliverables.
+
+## Author
+
+**Sneha Bhattacharya**
+
+B.Tech Information Technology | Government College of Engineering and Leather Technology
+
+[GitHub](https://github.com/snehabhattacharya161-stack)
+
 ---
 
-## Reproducibility, Security & Deployment
-
-- **Reproduce `output.csv` (deterministic offline cache mode):**
-  ```bash
-  python code/main.py --no-live-media --calibrate
-  ```
-- **Run Independent 500-Case Evaluator (`evaluation/evaluation.md` & `evaluation/usage_report.md`):**
-  ```bash
-  python code/evaluation/main.py
-  ```
-- **Comparisons & Evaluator Design:** Completed A/B tests are audited by `ABTestAnalyzer` (`code/decision_engine/ab_analyzer.py`) for roster contamination, confounding factors, and pooling validity before causal claims are allowed; proposed tests are evaluated against remaining budget, audience size, and explicit deadlines without fabricating completion dates. `IndependentDecisionValidator` (`code/decision_engine/validator.py`) independently verifies every allocation against spend caps, budgets, confirmed outcomes, guardrails, and creative restrictions.
-- **Determinism & Model Usage:** Financial optimization and CSV generation are 100% deterministic (`Decimal` arithmetic + branch-and-bound/laminar greedy). Multimodal creative descriptions were pre-analyzed once via `gemini-3.5-flash-lite` (`50` deduplicated API calls, `225,926` tokens) and persisted in `code/.cache/creative_cache.json`, so ordinary backend operation and evaluation are offline and deterministic.
-- See [`SECURITY.md`](./SECURITY.md) for the security audit and [`DEPLOYMENT.md`](./DEPLOYMENT.md) for environment and production deployment instructions.
-
----
-
-## Packaging and Submission
-
-| Item | Description |
-| --- | --- |
-| `code.zip` | Runnable agent, evaluator, and tools, plus prompts, dependencies, configuration templates, a solution README, scored agent traces, and both evaluation reports |
-| `output.csv` | Generated campaign plans for the 500 scored requests |
-| `chat_transcript.zip` | Development log and exported coding-agent session traces |
-
-Include setup instructions and commands to reproduce `output.csv` and the evaluator results in your solution README. Explain how your agent uses comparisons, how your evaluator reviews decisions, and any nondeterminism that affects reproducibility.
-
-From the repository root, archive the contents of `code/` so the reports land at `evaluation/evaluation.md` and `evaluation/usage_report.md` inside the ZIP. Follow the [Code ZIP instructions](SUBMISSION.md#code-zip) to exclude local files, and move any earlier `code.zip` aside before packaging.
-
-**macOS and Linux**
-
-```bash
-(cd code && zip -r ../code.zip . -x '__pycache__/*' '*/__pycache__/*' '.venv/*' '*/.venv/*' 'node_modules/*' '*/node_modules/*')
-```
-
-**Windows PowerShell**
-
-```powershell
-Compress-Archive -Path .\code\* -DestinationPath .\code.zip
-```
-
-### Submit with Orchestrate MCP
-
-1. Open the [December challenge](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working), click **Setup MCP**, and follow the instructions for your coding assistant. If prompted, sign in with the HackerRank account you registered with and authorize the connection.
-2. Open this repository in your assistant. When your solution is ready, ask **“Help me prepare my December Orchestrate submission.”** Your assistant can check the live requirements and help prepare `code.zip`, `output.csv`, and `chat_transcript.zip` using [SUBMISSION.md](SUBMISSION.md).
-3. Review the files, then ask **“Upload my prepared files and ask me before final submission.”** Check the file list and any warnings before confirming. After final submission, complete the AI interview before its deadline.
-
-You can also upload directly on the challenge page. See [Step 3 · Submit your work](https://help.hackerrank.com/articles/3728112689-hackerrank-orchestrate?lang=en#step-3-submit-your-work) for both options.
+*Built as an exploration of agentic AI, deterministic decision systems, multimodal analysis, and full-stack application development.*
