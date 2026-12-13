@@ -1,8 +1,8 @@
-# Local Setup & GitHub Pages Deployment Guide
+# Local Setup & Operations Guide
 
-This guide explains how to clone, configure, run, and test **Campaign Intelligence** locally, and how the React + TypeScript + Vite frontend (`frontend/`) is deployed as a static site using **GitHub Pages**.
+This guide explains how to clone, configure, run, and test **Campaign Intelligence** (Python deterministic marketing decision engine + FastAPI backend + React/TypeScript/Vite frontend) from the GitHub repository.
 
-> **Important Limitation:** GitHub Pages hosts **only** the static frontend (`frontend/dist`). It does **not** run Python or the FastAPI backend (`backend/`). Features that query live data or submit decisions require a running FastAPI backend (locally during development, or hosted separately via `VITE_API_BASE_URL`). Without a reachable backend, the dashboard gracefully shows **`API Offline`**.
+> **Current Execution Mode:** Both the React + Vite frontend (`frontend/`) and the FastAPI backend (`backend/`) run **locally**. GitHub hosts the source code repository only and does not run the application or backend server.
 
 ---
 
@@ -11,7 +11,7 @@ This guide explains how to clone, configure, run, and test **Campaign Intelligen
 - **Git**
 - **Python `3.11+`** (tested on Python `3.13.9`)
 - **Node.js `20+` and npm `10+`** (tested on Node `22.23.1`, npm `10.9.8`)
-- Repository inputs (`dataset/`, `output.csv`, and `code/.cache/creative_cache.json` placed in their expected paths if excluded from a trimmed checkout)
+- Repository inputs (`dataset/`, `output.csv`, and `code/.cache/creative_cache.json` placed in their expected paths if running from a trimmed checkout)
 
 ---
 
@@ -24,7 +24,7 @@ git clone https://github.com/snehabhattacharya161-stack/orchestrate-marketing-ag
 cd orchestrate-marketing-agent
 ```
 
-### Step 2: Install Backend & Decision Engine Dependencies
+### Step 2: Create a Virtual Environment & Install Backend Dependencies
 
 **macOS / Linux:**
 
@@ -41,6 +41,8 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
 ```
+
+> `backend/requirements.txt` includes the dependencies needed by both `backend/` and `code/`. You can also install engine-only dependencies with `pip install -r code/requirements.txt`.
 
 ### Step 3: Install Frontend Dependencies
 
@@ -70,16 +72,33 @@ Copy-Item .env.example .env
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-- Root `.env` configures the FastAPI backend (`BACKEND_HOST=127.0.0.1`, `BACKEND_PORT=8000`, `BACKEND_CORS_ORIGINS`, `ORCHESTRATE_OUTPUT_CSV=output.csv`, and optional `GEMINI_API_KEY`).
-- `frontend/.env` sets `VITE_API_BASE_URL=http://127.0.0.1:8000` for local development.
+### Root `.env` (Backend & Pipeline)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BACKEND_ENV` | `development` | Environment mode (`development` or `production`). |
+| `BACKEND_HOST` | `127.0.0.1` | Bind host for local Uvicorn serving. |
+| `BACKEND_PORT` | `8000` | Port for local Uvicorn serving (`PORT` is also honored if set). |
+| `BACKEND_LOG_LEVEL` | `INFO` | Application logging verbosity. |
+| `BACKEND_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173` | Allowed local browser origins for CORS. |
+| `BACKEND_MAX_REQUEST_BYTES` | `65536` | Maximum HTTP request body size in bytes (`1024..1048576`). |
+| `BACKEND_DISABLE_DOCS` | `false` | Set `true` to disable `/docs`, `/redoc`, and `/openapi.json`. |
+| `ORCHESTRATE_OUTPUT_CSV` | `output.csv` | Path inside the repository root to the validated 500-case output CSV. |
+| `GEMINI_API_KEY` | *(blank)* | Optional Google Gemini API key, needed only when running live multimodal cache warming rather than offline cached runs. |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Base URL of the local FastAPI backend. Keep API keys out of `VITE_*` variables. |
 
 ---
 
-## 4. Run the Complete Application Locally
+## 4. Run the Application Locally
 
 ### Terminal 1 — Start the FastAPI Backend
 
-From the repository root:
+From the repository root (with your Python environment active):
 
 ```bash
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
@@ -91,6 +110,22 @@ Verify backend health:
 curl -fsS http://127.0.0.1:8000/api/health
 ```
 
+Expected response (`HTTP 200`):
+
+```json
+{
+  "status": "ok",
+  "app_version": "1.0.0",
+  "decision_engine_available": true,
+  "dataset_available": true,
+  "output_csv_available": true,
+  "scored_case_count": 500,
+  "creative_cache_entries": 52
+}
+```
+
+Interactive OpenAPI documentation is available locally at `http://127.0.0.1:8000/docs`.
+
 ### Terminal 2 — Start the React Frontend
 
 ```bash
@@ -98,11 +133,7 @@ cd frontend
 npm run dev
 ```
 
-Because [frontend/vite.config.ts](frontend/vite.config.ts) sets `base: "/orchestrate-marketing-agent/"`, open:
-
-`http://127.0.0.1:5173/orchestrate-marketing-agent/`
-
-Keep the FastAPI backend running while using the local dashboard.
+Open `http://127.0.0.1:5173/` in your browser while the FastAPI backend is running.
 
 ### Optional: Reproduce `output.csv` & Evaluation Reports Offline
 
@@ -115,27 +146,7 @@ python code/evaluation/main.py
 
 ---
 
-## 5. Deploy the Static Frontend to GitHub Pages
-
-Automated deployment is configured in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) using the official GitHub Pages Actions (`actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`).
-
-### Step 1: Enable GitHub Pages via GitHub Actions
-1. Open `https://github.com/snehabhattacharya161-stack/orchestrate-marketing-agent` on GitHub.
-2. Go to **Settings** -> **Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-
-### Step 2: Trigger Deployment
-- Any push to the **`main`** branch automatically runs `.github/workflows/deploy.yml`, installing dependencies with `npm ci` inside `frontend/`, building `frontend/dist/`, and publishing to GitHub Pages.
-- You can also trigger a build manually from the **Actions** tab -> **Deploy Frontend to GitHub Pages** -> **Run workflow**.
-
-### Step 3: Expected Published URL
-- `https://snehabhattacharya161-stack.github.io/orchestrate-marketing-agent/`
-
-> **Backend Compatibility Note:** GitHub Pages serves static HTML/JS/CSS only. To connect the published GitHub Pages UI to live API data, host the FastAPI backend (`backend/`) separately, add `https://snehabhattacharya161-stack.github.io` to `BACKEND_CORS_ORIGINS` on that backend, and configure `VITE_API_BASE_URL` for the production build.
-
----
-
-## 6. Run Tests & Local Production Build
+## 5. Run Tests & Local Production Build
 
 ### Backend Tests (from repository root)
 
@@ -143,7 +154,7 @@ Automated deployment is configured in [.github/workflows/deploy.yml](.github/wor
 pytest backend/app/tests -v
 ```
 
-### Decision Engine & Agent Tests (from `code/`)
+### Decision Engine, Agent & Multimodal Tests (from `code/`)
 
 ```bash
 cd code
@@ -158,4 +169,10 @@ cd frontend
 npm run typecheck
 npm test
 npm run build
+```
+
+To preview the built `frontend/dist/` bundle locally against the running backend on `http://127.0.0.1:8000`:
+
+```bash
+npm run preview
 ```
