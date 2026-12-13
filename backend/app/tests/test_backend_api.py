@@ -371,13 +371,13 @@ def test_production_config_cors_slash_normalization_and_startup(monkeypatch: pyt
     monkeypatch.setenv("PORT", "10000")
     monkeypatch.setenv("BACKEND_LOG_LEVEL", "INFO")
     monkeypatch.setenv("BACKEND_DISABLE_DOCS", "true")
-    monkeypatch.setenv("BACKEND_CORS_ORIGINS", "https://campaign-ui.vercel.app/")
+    monkeypatch.setenv("BACKEND_CORS_ORIGINS", "https://app.example.com/")
 
     prod_settings = BackendSettings()
     assert prod_settings.is_production is True
     assert prod_settings.port == 10000
     assert prod_settings.disable_docs is True
-    assert prod_settings.cors_origins == ("https://campaign-ui.vercel.app",)
+    assert prod_settings.cors_origins == ("https://app.example.com",)
 
     prod_app = create_app(prod_settings)
     with TestClient(prod_app) as client:
@@ -396,10 +396,10 @@ def test_production_config_cors_slash_normalization_and_startup(monkeypatch: pyt
         cors = client.options(
             "/api/health",
             headers={
-                "Origin": "https://campaign-ui.vercel.app",
+                "Origin": "https://app.example.com",
                 "Access-Control-Request-Method": "GET",
             },
         )
         assert cors.status_code == 200
-        assert cors.headers.get("access-control-allow-origin") == "https://campaign-ui.vercel.app"
+        assert cors.headers.get("access-control-allow-origin") == "https://app.example.com"
 
